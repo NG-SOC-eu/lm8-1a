@@ -1,0 +1,36 @@
+[paths]
+# The packaged service already gets these from /etc/default/grafana-server on its
+# command line. They are repeated here for the Grafana CLI: run with only
+# --config, it opens an empty database under the home path, and the admin-login
+# repair in tasks/main.yml would reset the password there instead.
+data = {{ reporting_workspace_grafana_data_dir }}
+logs = {{ reporting_workspace_grafana_logs_dir }}
+plugins = {{ reporting_workspace_grafana_plugins_dir }}
+provisioning = {{ reporting_workspace_grafana_provisioning_dir }}
+
+[server]
+protocol = http
+http_port = 3000
+
+[security]
+admin_user = {{ reporting_workspace_grafana_admin_user }}
+admin_password = {{ reporting_workspace_grafana_admin_password }}
+allow_embedding = true
+
+[auth]
+disable_login_form = false
+
+[auth.basic]
+# Grafana's default, stated explicitly: the deploy checks the admin login over
+# basic auth.
+enabled = true
+
+[auth.anonymous]
+{% if reporting_workspace_grafana_anonymous_viewer | bool %}
+# Read-only cohort dashboard for trainees (training levels L26/L27).
+enabled = true
+org_name = {{ reporting_workspace_grafana_anonymous_org_name }}
+org_role = {{ reporting_workspace_grafana_anonymous_org_role }}
+{% else %}
+enabled = false
+{% endif %}
